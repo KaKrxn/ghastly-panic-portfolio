@@ -132,6 +132,22 @@ main section{padding-top:88px;display:grid;gap:28px}
 .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .results .card strong{font-family:var(--display);font-size:1.25rem}
 
+/* screenshots */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.shot{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot button{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in}
+.shot button:focus-visible{outline:3px solid var(--lamp);outline-offset:-3px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .4s ease,filter .4s ease;filter:brightness(.92)}
+.shot button:hover img{transform:scale(1.03);filter:brightness(1.05)}
+.shot figcaption{padding:14px 18px 16px;font-size:1rem;display:flex;gap:10px;align-items:baseline}
+.shot figcaption b{flex:none;font-family:var(--mono);font-weight:500;font-size:.85rem;color:var(--lamp)}
+.shot figcaption span{color:var(--muted)}
+#lb{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);width:100%;color:var(--fg)}
+#lb::backdrop{background:rgba(0,0,0,.86)}
+#lb img{display:block;width:100%;height:auto;border-radius:10px}
+#lb p{margin:12px 4px 0;font-size:1.05rem}
+#lb .x{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:26px;cursor:pointer}
+
 footer{margin-top:88px;padding-block:28px 48px;border-top:1px solid var(--line);color:var(--faint);font-size:.95rem}
 footer .wrap{display:grid;gap:6px}
 .top-link{display:inline-block;margin-top:10px;color:var(--lamp);text-decoration:none;font-size:1rem}
@@ -164,11 +180,13 @@ footer .wrap{display:grid;gap:6px}
   html,body{background:var(--bg)}
   body{zoom:.72;font-size:18px;padding:12mm 6mm}
   .stat strong{font-size:2.2rem}
-  .nav,.pdf,.filters,.top-link{display:none!important}
+  .nav,.pdf,.filters,.top-link,#lb{display:none!important}
+  .shots{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .shot button{cursor:auto}
   .rv,.bars.grow .col,.meter-bar.grow{opacity:1;transform:none;clip-path:none;transition:none}
   .hero .wrap>*{animation:none}
   .sys[hidden]{display:grid!important}
-  .card,.role,.sys,.stat,.chart,.meter{break-inside:avoid}
+  .card,.role,.sys,.stat,.chart,.meter,.shot{break-inside:avoid}
   h2,.sec-head{break-after:avoid}
   main section{padding-top:48px}
   .hero{padding-block:24px 40px}
@@ -200,6 +218,7 @@ footer .wrap{display:grid;gap:6px}
       <li><a class="tab" href="#timeline">ระยะเวลา</a></li>
       <li><a class="tab" href="#roles">บทบาท</a></li>
       <li><a class="tab" href="#work">งานที่ทำ</a></li>
+      <li><a class="tab" href="#shots">ภาพจากเกม</a></li>
       <li><a class="tab" href="#skills">ทักษะ</a></li>
     </ul>
   </div>
@@ -312,6 +331,16 @@ footer .wrap{display:grid;gap:6px}
     </div>
   </section>
 
+  <section id="shots">
+    <div class="sec-head">
+      <p class="label">ภาพจากเกม</p>
+      <h2>โรงพยาบาลร้างที่ต้องเอาชีวิตรอด</h2>
+      <p>ภาพจากตัวเกมจริง ตั้งแต่เมนูหลัก ฉากเปิด ปริศนา ไปจนถึง End Credits คลิกที่ภาพเพื่อดูขนาดใหญ่</p>
+    </div>
+    <div class="shots" id="shotList"></div>
+    <dialog id="lb" aria-label="ภาพขนาดใหญ่"><button class="x" type="button" aria-label="ปิด">×</button><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+  </section>
+
   <section id="skills">
     <div class="sec-head">
       <p class="label">ทักษะและเครื่องมือ</p>
@@ -362,12 +391,44 @@ footer .wrap{display:grid;gap:6px}
     cards.forEach(function(c){c.hidden=!(f==='all'||c.getAttribute('data-cat')===f);});
   });});
 
+  // screenshots + lightbox
+  var shots=[
+    {f:'01-menu',id:'Main Menu',t:'เมนูหลักพร้อมปุ่ม Continue จากเซฟล่าสุด'},
+    {f:'02-intro',id:'Intro',t:'ฉากเปิดถือกล้องวิดีโอเดินเข้าโรงพยาบาล'},
+    {f:'03-window-ghost',id:'Jump Scare',t:'ผีเกาะกระจกหน้าต่างในห้องเก็บของ'},
+    {f:'04-diary',id:'Journal',t:'Diary 8 หน้าในสมุด Journal แบบหนังสือ'},
+    {f:'05-electrical',id:'QTE',t:'ตู้ไฟฟ้า Restore Power 3 ขั้น'},
+    {f:'06-fuse',id:'Puzzle',t:'Fuse Puzzle 5A → 2A → 10A แบบลากวาง'},
+    {f:'07-vent-ghost',id:'Event',t:'ผีในท่อระบายอากาศใต้แสงไฟฉาย'},
+    {f:'08-lighting',id:'Lighting',t:'ฉากหลังจาก Bake แสงและ Post-processing'},
+    {f:'09-credits',id:'Ending',t:'End Credits ของเกม'}
+  ];
+  var list=document.getElementById('shotList'), lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap');
+  shots.forEach(function(s,i){
+    var fig=document.createElement('figure'); fig.className='shot';
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('data-i',i); b.setAttribute('aria-label','ดูภาพใหญ่: '+s.t);
+    var img=document.createElement('img'); img.src='img/'+s.f+'.jpg'; img.width=1280; img.height=720; img.loading='lazy'; img.alt=s.t;
+    b.appendChild(img);
+    var cap=document.createElement('figcaption'), bb=document.createElement('b'), sp=document.createElement('span');
+    bb.textContent=s.id; sp.textContent=s.t; cap.appendChild(bb); cap.appendChild(sp);
+    fig.appendChild(b); fig.appendChild(cap); list.appendChild(fig);
+  });
+  list.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-i]'); if(!b) return;
+    var s=shots[+b.getAttribute('data-i')];
+    lbImg.src='img/'+s.f+'.jpg'; lbImg.alt=s.t; lbCap.textContent=s.id+' · '+s.t;
+    try{lb.showModal();}catch(err){lb.setAttribute('open','');}
+  });
+  lb.querySelector('.x').addEventListener('click',function(){lb.close();});
+  lb.addEventListener('click',function(e){if(e.target===lb) lb.close();});
+  if(location.hash==='#print') document.querySelectorAll('.shot img').forEach(function(i){i.loading='eager';});
+
   // scroll reveal
   if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash!=='#print'){
     var reveal=new IntersectionObserver(function(es){es.forEach(function(e){
       if(e.isIntersecting){e.target.classList.add('in'); reveal.unobserve(e.target);}
     });},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
-    document.querySelectorAll('.sec-head>*, .chart, .card, .role, .meter, .filters, .sys, .skills .chip').forEach(function(el){
+    document.querySelectorAll('.sec-head>*, .chart, .card, .role, .meter, .filters, .sys, .shot, .skills .chip').forEach(function(el){
       var i=Array.prototype.indexOf.call(el.parentElement.children,el);
       el.style.setProperty('--d',(el.classList.contains('chip')?(i%8)*40:(i%4)*90)+'ms');
       el.classList.add('rv'); reveal.observe(el);
