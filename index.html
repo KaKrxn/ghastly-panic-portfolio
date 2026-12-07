@@ -18,7 +18,7 @@
   --lamp:#f0b84f; --lamp-soft:rgba(240,184,79,.14); --blood:#d0665a; --bar:#45574f;
   --display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
   --body:"IBM Plex Sans Thai",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --mono:"IBM Plex Mono","IBM Plex Sans Thai",ui-monospace,Consolas,monospace;
   --nav-h:60px;
   color-scheme:dark;
 }
@@ -145,13 +145,39 @@ footer .wrap{display:grid;gap:6px}
 .meter-bar.grow.in{clip-path:inset(-10px 0 -10px 0)}
 .hero .wrap>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
 .hero .wrap>:nth-child(2){animation-delay:.08s}.hero .wrap>:nth-child(3){animation-delay:.16s}.hero .wrap>:nth-child(4){animation-delay:.24s}
-.hero .wrap>:nth-child(5){animation-delay:.32s}.hero .wrap>:nth-child(6){animation-delay:.4s}
+.hero .wrap>:nth-child(5){animation-delay:.32s}.hero .wrap>:nth-child(6){animation-delay:.4s}.hero .wrap>:nth-child(7){animation-delay:.48s}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){
   .rv,.bars.grow .col,.meter-bar.grow{opacity:1;transform:none;clip-path:none;transition:none}
   .hero .wrap>*{animation:none}
 }
-@media print{.rv,.bars.grow .col,.meter-bar.grow{opacity:1;transform:none;clip-path:none}}
+
+/* PDF download button */
+.pdf{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 22px;border-radius:12px;border:2px solid var(--lamp);color:var(--lamp);text-decoration:none;font-family:var(--display);font-weight:600;font-size:1.05rem;transition:background .15s,color .15s}
+.pdf svg{width:22px;height:22px}
+.pdf:hover,.pdf:focus-visible{background:var(--lamp);color:#1a1408}
+
+/* print / PDF */
+@page{size:A4;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--bg)}
+  body{zoom:.72;font-size:18px;padding:12mm 6mm}
+  .stat strong{font-size:2.2rem}
+  .nav,.pdf,.filters,.top-link{display:none!important}
+  .rv,.bars.grow .col,.meter-bar.grow{opacity:1;transform:none;clip-path:none;transition:none}
+  .hero .wrap>*{animation:none}
+  .sys[hidden]{display:grid!important}
+  .card,.role,.sys,.stat,.chart,.meter{break-inside:avoid}
+  h2,.sec-head{break-after:avoid}
+  main section{padding-top:48px}
+  .hero{padding-block:24px 40px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .phase-list,.results{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .systems{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .brand{display:inline!important}
+  footer{margin-top:48px}
+}
 
 @media (max-width:820px){
   body{font-size:17px}
@@ -192,6 +218,7 @@ footer .wrap{display:grid;gap:6px}
     </div>
     <p class="lead">เกมสยองขวัญเอาชีวิตรอดมุมมองบุคคลที่หนึ่งบน PC ผู้เล่นต้องหนีผีในโรงพยาบาลร้าง ซ่อนตัวในตู้ ไขปริศนา และคุมค่า Sanity ไม่ให้ถึงขั้นวิกฤต</p>
     <p class="lead">ฉันเป็น <strong>Lead Developer</strong> ของทีม วางแผนงานและเขียนระบบหลักของเกมเอง ดูแลตั้งแต่โค้ด ฉาก แสง ไปจนถึงตัวโปรเจกต์ Unity</p>
+    <a class="pdf" href="ghastly-panic-portfolio.pdf" download="Portfolio-GhastlyPanic-Aitthichai.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด PDF</a>
     <div class="who">
       <span class="chip on">Lead Developer</span>
       <span class="chip">Gameplay / AI Programmer</span>
@@ -336,7 +363,7 @@ footer .wrap{display:grid;gap:6px}
   });});
 
   // scroll reveal
-  if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash!=='#print'){
     var reveal=new IntersectionObserver(function(es){es.forEach(function(e){
       if(e.isIntersecting){e.target.classList.add('in'); reveal.unobserve(e.target);}
     });},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
